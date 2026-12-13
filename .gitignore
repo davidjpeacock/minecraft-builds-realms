@@ -16,6 +16,7 @@ dist/
 build/
 
 # Local backups, logs and diagnostics
+# tools/install.py writes here and refuses in-repo paths git does not ignore.
 backups/
 backup/
 world_backups/

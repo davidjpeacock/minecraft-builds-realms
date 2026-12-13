@@ -13,6 +13,9 @@ itself in its recipe docstring and generated preview.
 - Do not weaken the audit to make a build pass. Fix the layout instead.
 - Never commit or upload worlds, saves, backups, logs, screenshots, player data,
   UUIDs, personal paths, server or Realm addresses, credentials or secrets.
+- `tools/install.py` backs up to `backups/` in this repo. That path must stay
+  gitignored; the installer refuses in-repo backup paths that git does not
+  ignore.
 - Review the staged list before committing. The hardened `.gitignore` covers
   Python caches, generated zips, local backups, logs, worlds, screenshots,
   archives and secrets. `git add -A` is allowed, but check `git status` and
@@ -38,7 +41,8 @@ python3 -m unittest \
   tools.test_server_smoke \
   tools.test_containers \
   tools.test_loot \
-  tools.test_docs
+  tools.test_docs \
+  tools.test_install
 ```
 
 `tools/server_smoke.py` is an optional 26.4 integration check. It tests a

@@ -94,15 +94,20 @@ world:
 python3 tools/install.py
 ```
 
-The installer lists worlds, checks whether the world is open, backs up the
-world's existing `datapacks/` outside this repo (by default under
-`~/minecraft-builds-realms-backups/`), and replaces only
-`datapacks/minecraft-builds-realms`. It installs the `pack/` directory; the
-generated zip in `dist/` is for sharing, not the installer input. Pass a world
-number, name or path to skip the prompt:
+The installer lists worlds newest first, checks whether the world is open,
+backs up the world's existing `datapacks/` into `backups/` in this repo
+(gitignored), and replaces only `datapacks/minecraft-builds-realms`. Backups
+are named `YYYY-MM-DD-HHMMSS_<world>` and recorded in `index.jsonl` alongside
+them. An in-repo backup directory is refused unless git confirms it is
+ignored; `--backup-dir` may point outside the repo. Old backups are left in
+place; delete them manually when you no longer need the rollback.
+It installs the `pack/` directory; the generated zip in `dist/` is for
+sharing, not the installer input. Pass a world number, name or path to skip
+the prompt:
 
 ```bash
 python3 tools/install.py --list
+python3 tools/install.py --latest
 python3 tools/install.py "My World"
 python3 tools/install.py --saves /path/to/saves "My World"
 python3 tools/install.py --backup-dir /path/to/backups "My World"
@@ -117,7 +122,8 @@ world.
 2. **Quit the world** to the title screen. Do not install while Minecraft has
    it open.
 3. **Install locally** with the command above. Pick the world you just
-   downloaded.
+   downloaded, or use `--latest` (newest `level.dat` mtime; opening an old
+   world first can change the pick).
 4. **Upload the world**: Configure -> select the world slot -> Reset World ->
    Upload World -> choose the world you installed into -> Done.
 5. **Verify in-game.**
