@@ -60,39 +60,48 @@ and the person who installs and uploads the world.
 - generate surrounding terrain or worldgen
 - guarantee that a natural-language description is complete
 
-### A prompt template
+### Start a session
+
+Paste this into a new agent session. It asks a few click-through questions,
+then builds. You do not need to write a brief up front.
 
 ```text
-You are working in the minecraft-builds-realms repo.
-Read README.md first. Inspect the existing recipes in builds/ and site
-declarations in sites/ for patterns, but do not copy their dimensions or
-placement heights.
+Let's create a Minecraft Java 26.4 build in this repo. Read README.md first.
 
-Build a <theme> structure for Minecraft Java 26.4.
-Name: <name>
-Footprint: at most <x> x <z>; height at most <y>
-Floors and rooms: <list>
-Required features: <doors, stairs, furniture, containers, decorations>
-Palette: <blocks>
-Placement: standalone / combined site
+Do not ask me to write a brief. Use your multiple-choice question dialog
+(in OpenCode, the question tool; otherwise one compact numbered list) to ask
+one round:
+  1. Build type: cottage, tower, inn, workshop, ruin, or you decide
+  2. Scale: small (~16x16), medium (~24x24), large (32x32+), or you decide
+  3. Style: medieval timber, nordic stone, desert sandstone, overgrown, or you decide
+  4. Interior: furnished, loot-filled, mostly empty, or you decide
+  5. Setting: flat ground, coast, hillside, forest clearing, or you decide
+  6. Placement: standalone, small site, or you decide
 
-Add builds/<name>.py, and sites/<name>.py if a combined placement is needed.
-Put the design brief in the build module docstring. If this is a site, put the
-placement origin in the site's placement_hint.
-Run:
+Put your recommended option first and include a "You decide" option in every
+question. Skip anything I already answered in this message. If I say
+"surprise me" or "you decide", skip the questions and start.
+
+Generate a short lowercase name from my answers, then show a one-paragraph
+brief: name, footprint, floors, rooms, style, setting and placement. Ask once
+to start, change an answer, or let you choose the rest. That is the last
+question.
+
+After that, build without asking anything else unless you are blocked. Make
+sensible assumptions and report them. Follow AGENTS.md: put the brief in the
+build docstring, use a site placement_hint if this is a site, and never
+hand-edit pack/ or previews/. Do not copy dimensions or heights from bundled
+builds. Run:
   python3 tools/build.py --preview
   python3 tools/audit.py <name> --strict
-Fix every audit error. Do not edit pack/ or previews/ by hand.
-Do not add the build to README.md; the generated preview and builds:list are
-the catalog.
-Do not add worlds, backups, logs or private data to the repo.
-Report: files changed, dimensions, room list, audit output, preview paths,
-and anything you could not verify.
+Fix every audit error, review the previews, run the full test suite listed in
+AGENTS.md, and report files changed, dimensions, room list, audit output,
+preview paths and anything you could not verify.
 ```
 
 ### Write a design brief first
 
-Before writing blocks, have the agent turn the prompt into a short brief:
+Before writing blocks, the agent turns your answers into a short brief:
 
 - name and purpose
 - footprint and height in `x × y × z`
@@ -111,6 +120,9 @@ note. The generated preview is the measured report you review.
 
 ### The iteration loop
 
+The agent owns this loop and runs the commands. You review the previews when
+they are ready, then do the steps under **Your part**.
+
 1. Write the design brief.
 2. Author or edit the recipe.
 3. Run:
@@ -124,23 +136,7 @@ note. The generated preview is the measured report you review.
    the audit to hide a route problem.
 5. Review `previews/<name>.md`, the floor plans and the isometric view.
 6. Ask the agent to explain anything the previews do not show.
-7. Run the full test suite before committing:
-
-   ```bash
-   python3 -m unittest \
-     tools.test_validation \
-     tools.test_audit \
-     tools.test_builder \
-     tools.test_sites \
-     tools.test_preview \
-     tools.test_nbt \
-     tools.test_items \
-     tools.test_entities \
-     tools.test_server_smoke \
-     tools.test_containers \
-     tools.test_loot \
-     tools.test_docs
-   ```
+7. The agent runs the full test suite listed in `AGENTS.md` before committing.
 
 ### A minimal recipe
 
@@ -195,6 +191,9 @@ reaching for `b.entity()` or the audit's edge cases.
 
 ### Acceptance checklist
 
+The agent reports the build, audit and test results; you confirm the
+previews, installation and in-game result.
+
 - `tools/build.py --preview` succeeds.
 - `tools/audit.py <name> --strict` reports no errors, and ideally no warnings.
 - The full test suite passes.
@@ -210,11 +209,10 @@ Agents should report what they actually ran and what they could not verify.
 
 ### Your part: install, upload, verify
 
-The committed `pack/` is already generated. Rebuild first if you want to be
-certain it matches the recipes, then install it into a world:
+The agent leaves `pack/` current and ready to install. Install it into a
+world:
 
 ```bash
-python3 tools/build.py --preview
 python3 tools/install.py
 ```
 
@@ -240,8 +238,8 @@ world.
    Download Latest.
 2. **Quit the world** to the title screen. Do not install while Minecraft has
    it open.
-3. **Build and install locally** with the commands above. Pick the world you
-   just downloaded.
+3. **Install locally** with the command above. Pick the world you just
+   downloaded.
 4. **Upload the world**: Configure -> select the world slot -> Reset World ->
    Upload World -> choose the world you installed into -> Done.
 5. **Verify in-game.**
@@ -279,12 +277,13 @@ world slot.
 
 - **Unknown function, or a build is missing from the list.** Run
   `/datapack list`. If `minecraft-builds-realms` is missing, the uploaded world
-  did not contain the pack. Rebuild, install into the world you will upload,
-  and upload that world. `/reload` cannot pull files from your PC into a Realm.
-- **I changed a build but the game shows the old one.** Run
-  `tools/build.py --preview`, then `tools/install.py`, then upload the world
-  again. The repo's `pack/` being current does not update a world that was
-  never reinstalled.
+  did not contain the pack. Have the agent rebuild, then install into the
+  world you will upload and upload that world. `/reload` cannot pull files
+  from your PC into a Realm.
+- **I changed a build but the game shows the old one.** Ask the agent to
+  rebuild with `tools/build.py --preview`; then run `tools/install.py` and
+  upload the world again. The repo's `pack/` being current does not update a
+  world that was never reinstalled.
 - **The site is too high, too low or flooded.** A site origin is its
   north-west bottom corner. Read the site's `placement_hint` or generated
   report. If the origin is below the surface, use

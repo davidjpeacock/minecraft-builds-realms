@@ -57,6 +57,12 @@ Never hand-edit it.
 
 ## Working with the user
 
+- If the user starts without a brief, ask one short multiple-choice round with
+  the question tool: build type, scale, style, interior, setting and
+  standalone vs site. Put the recommended option first, include "you decide",
+  skip anything already stated, and never ask the user to type a brief.
+  Generate the name yourself, show a compact brief, confirm once, then build
+  and run the checks without further questions unless blocked.
 - For a new build, write a short design brief first: footprint and height,
   floors, rooms, routes, palette, decorations, and whether it is standalone or
   a site. Keep it with the build: put the design intent, dimensions and origin
