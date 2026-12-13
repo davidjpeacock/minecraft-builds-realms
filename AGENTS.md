@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Read `README.md` first. It is the source of truth for the toolkit and
-workflow; each build documents itself in its recipe docstring and generated
-preview.
+Read `README.md` for the workflow, the agent/user split and the upload loop.
+The toolkit reference is the docstrings in `tools/`; each build documents
+itself in its recipe docstring and generated preview.
 
 ## Non-negotiables
 
@@ -43,6 +43,17 @@ python3 -m unittest \
 
 `tools/server_smoke.py` is an optional 26.4 integration check. It tests a
 synthetic probe, not the repository's builds.
+
+## Registry updates
+
+`tools/mc_registry_26_4.json` is generated from the 26.4 client jar:
+
+```bash
+python3 tools/generate_registry.py --jar <client.jar> --java <java>
+python3 tools/generate_registry.py --check
+```
+
+Never hand-edit it.
 
 ## Working with the user
 
