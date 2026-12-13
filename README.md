@@ -42,23 +42,10 @@ documented in `tools/generate_registry.py`.
 
 ## Guided build session
 
-The agent is the author and operator of the recipe. You are the design owner
-and the person who installs and uploads the world.
-
-### What the agent can do
-
-- write and edit `builds/*.py`, `sites/*.py` and `loot_tables/*.py`
-- run `tools/build.py`, `tools/audit.py` and the test suite
-- inspect generated reports and SVG plans
-- install the pack into a local world
-- iterate until the audit is clean
-
-### What the agent cannot do
-
-- upload a world to Java Realms for you
-- see the final in-game render or judge aesthetics reliably
-- generate surrounding terrain or worldgen
-- guarantee that a natural-language description is complete
+The agent writes and iterates on the recipe, runs the build and audit, and
+generates previews. You are the design owner: review the previews, install
+the pack and upload the world. The agent cannot upload to Java Realms or
+judge the in-game result for you.
 
 ### Start a session
 
@@ -99,113 +86,13 @@ AGENTS.md, and report files changed, dimensions, room list, audit output,
 preview paths and anything you could not verify.
 ```
 
-### Write a design brief first
+### Iterating
 
-Before writing blocks, the agent turns your answers into a short brief:
-
-- name and purpose
-- footprint and height in `x × y × z`
-- floor levels as feet Y values
-- room list with bounds and targets
-- entrance and circulation route
-- stair flights, doors and gates
-- palette
-- furniture, containers, loot and decorations
-- whether it is standalone or part of a site
-- placement origin and Y anchor, if it is not at the player's feet
-
-Keep the brief with the build: the module docstring carries the design intent,
-dimensions and origin; a site's `placement_hint` carries the in-game placement
-note. The generated preview is the measured report you review.
-
-### The iteration loop
-
-The agent owns this loop and runs the commands. You review the previews when
-they are ready, then do the steps under **Your part**.
-
-1. Write the design brief.
-2. Author or edit the recipe.
-3. Run:
-
-   ```bash
-   python3 tools/build.py --preview
-   python3 tools/audit.py <name> --strict
-   ```
-
-4. Read the first audit error, fix that coordinate, and repeat. Do not weaken
-   the audit to hide a route problem.
-5. Review `previews/<name>.md`, the floor plans and the isometric view.
-6. Ask the agent to explain anything the previews do not show.
-7. The agent runs the full test suite listed in `AGENTS.md` before committing.
-
-### A minimal recipe
-
-A build is one Python file in `builds/`; the name in `Builder(...)` must match
-the file name. This example has one room, a door, a ceiling, a lantern, a
-crafting table and a chest.
-
-```python
-"""Example room: one floor, one room, door, light, table and chest."""
-
-from tools.builder import Builder
-from tools.items import item
-
-DEEPSLATE = "minecraft:deepslate_bricks"
-
-
-def build() -> Builder:
-    b = Builder("example_room", size=(11, 5, 11))
-    b.floor("ground", 1)
-    b.entrance((5, 1, 1))
-    b.room("main room", ((1, 1, 1), (9, 3, 9)), floor="ground", target=(5, 1, 5))
-
-    # Floor, walls and explicit interior air. Corners are inclusive.
-    b.fill((0, 0, 0), (10, 0, 10), DEEPSLATE)
-    b.fill((0, 1, 0), (10, 3, 0), DEEPSLATE)
-    b.fill((0, 1, 10), (10, 3, 10), DEEPSLATE)
-    b.fill((0, 1, 0), (0, 3, 10), DEEPSLATE)
-    b.fill((10, 1, 0), (10, 3, 10), DEEPSLATE)
-    b.clear((1, 1, 1), (9, 3, 9))
-    b.clear((5, 1, 0), (6, 2, 0))
-
-    b.double_door((5, 1, 0), facing="south", block="minecraft:dark_oak_door")
-    b.fill((0, 4, 0), (10, 4, 10), DEEPSLATE)
-    b.set((5, 3, 5), "minecraft:lantern[hanging=true,waterlogged=false]")
-    b.set((2, 1, 8), "minecraft:crafting_table")
-    b.container(
-        (2, 1, 2),
-        "minecraft:chest[facing=south]",
-        contents={0: item("minecraft:bread", count=6)},
-    )
-    return b
-```
-
-`x` grows east, `y` grows up, `z` grows south, and `(0, 0, 0)` is the
-north-west-bottom corner. Every position must stay inside the declared size.
-A position you never set is left alone when placed, so terrain can show
-through; `b.clear(...)` writes explicit air. Sizes are `x × y × z`.
-
-Containers, loot tables, entities, site declarations and the rest of the
-helper API are documented in the `tools/` module docstrings. Read those before
-reaching for `b.entity()` or the audit's edge cases.
-
-### Acceptance checklist
-
-The agent reports the build, audit and test results; you confirm the
-previews, installation and in-game result.
-
-- `tools/build.py --preview` succeeds.
-- `tools/audit.py <name> --strict` reports no errors, and ideally no warnings.
-- The full test suite passes.
-- The generated previews have been reviewed by a human.
-- The dimensions and placement origin are documented in the recipe docstring
-  or site hint, and reflected in the generated report.
-- README.md was not edited to add a build inventory.
-- The pack is installed into the intended world.
-- The world is uploaded and the placement command verified in-game.
-
-Agents should report what they actually ran and what they could not verify.
-"The audit passed" is not the same as "the build looks good."
+The first pass is a starting point. Review the generated previews and ask for
+changes in plain language — rooms, palette, furniture, layout. The agent edits
+the recipe, rebuilds and re-audits each time, and refreshes the previews. Ask
+it to explain anything the plans do not show. You install and upload only when
+the previews look right.
 
 ### Your part: install, upload, verify
 
