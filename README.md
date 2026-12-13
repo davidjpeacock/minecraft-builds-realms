@@ -1,4 +1,4 @@
-# minecraft-builds-realms
+# Minecraft Builds for Realms
 
 A toolkit for **AI-guided creative build sessions** in **Minecraft Java
 Edition 26.4** and Java Realms.
@@ -6,15 +6,6 @@ Edition 26.4** and Java Realms.
 You describe the build. An AI agent writes and iterates on the Python recipe.
 The toolkit validates, audits and previews it. You review the plans, install
 the pack, upload the world and confirm the result in-game.
-
-```text
-brief -> recipe -> validate + audit -> pack/ + previews/ -> install -> upload -> place
-```
-
-Recipes live in `builds/`, combined placements in `sites/`, custom loot in
-`loot_tables/`. `tools/` compiles them into `pack/` and `previews/`, both
-committed; `dist/` is generated and ignored. `AGENTS.md` carries the repo
-rules for agents.
 
 ## What this is not
 
