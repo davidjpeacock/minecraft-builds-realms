@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Structure library for placement on Java Realms",
+    "min_format": [
+      129,
+      0
+    ],
+    "max_format": 129
+  }
+}

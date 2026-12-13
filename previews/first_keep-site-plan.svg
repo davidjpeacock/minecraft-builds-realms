@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="780" viewBox="0 0 560 780" role="img">
+<title>First Keep site</title>
+<desc>Top-down site footprint of First Keep site. North is up. Dashed outline is the combined site bounding box.</desc>
+<rect x="0" y="0" width="100%" height="100%" fill="#f7f7f4"/>
+<text x="24" y="28" font-family="sans-serif" font-size="20" text-anchor="start" fill="#1b1b1b" font-weight="bold">First Keep site</text>
+<text x="24" y="48" font-family="sans-serif" font-size="11" text-anchor="start" fill="#5f5f58" font-weight="normal">site footprint - 28 x 35 - 37 tall - box (0, 0, -9) to (27, 36, 25)</text>
+<rect x="28" y="62" width="504" height="630" fill="#fbfbf8" stroke="#c9c9c4" stroke-width="1"/>
+<rect x="28" y="224" width="504" height="468" fill="#356a9a" fill-opacity="0.28" stroke="#356a9a" stroke-width="1.6"/>
+<text x="35" y="240" font-family="sans-serif" font-size="11" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Island</text>
+<text x="35" y="240" font-family="sans-serif" font-size="11" text-anchor="start" fill="#1b1b1b" font-weight="bold">Island</text>
+<rect x="100" y="296" width="360" height="324" fill="#8a6a3a" fill-opacity="0.28" stroke="#8a6a3a" stroke-width="1.6"/>
+<text x="107" y="312" font-family="sans-serif" font-size="11" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">First Keep</text>
+<text x="107" y="312" font-family="sans-serif" font-size="11" text-anchor="start" fill="#1b1b1b" font-weight="bold">First Keep</text>
+<rect x="226" y="62" width="126" height="180" fill="#3f7d4f" fill-opacity="0.28" stroke="#3f7d4f" stroke-width="1.6"/>
+<text x="233" y="78" font-family="sans-serif" font-size="11" text-anchor="start" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Dock</text>
+<text x="233" y="78" font-family="sans-serif" font-size="11" text-anchor="start" fill="#1b1b1b" font-weight="bold">Dock</text>
+<rect x="28" y="62" width="504" height="630" fill="none" stroke="#33332f" stroke-width="1.4" stroke-dasharray="6 3"/>
+<circle cx="512" cy="82" r="14" fill="#ffffffe8" stroke="#9a9a92" stroke-width="0.8"/>
+<polygon points="512,73 507,85 517,85" fill="#33332f"/>
+<text x="512" y="95" font-family="sans-serif" font-size="9" text-anchor="middle" fill="#33332f" font-weight="normal">N</text>
+<rect x="24" y="718" width="14" height="10" fill="#356a9a" stroke="#6a6a62" stroke-width="0.5"/>
+<text x="44" y="727" font-family="sans-serif" font-size="9.5" text-anchor="start" fill="#33332f" font-weight="normal">Island (0, 0)</text>
+<rect x="280" y="718" width="14" height="10" fill="#8a6a3a" stroke="#6a6a62" stroke-width="0.5"/>
+<text x="300" y="727" font-family="sans-serif" font-size="9.5" text-anchor="start" fill="#33332f" font-weight="normal">First Keep (+4, +4)</text>
+<rect x="24" y="736" width="14" height="10" fill="#3f7d4f" stroke="#6a6a62" stroke-width="0.5"/>
+<text x="44" y="745" font-family="sans-serif" font-size="9.5" text-anchor="start" fill="#33332f" font-weight="normal">Dock (+11, -9)</text>
+</svg>
