@@ -15,11 +15,19 @@ repository first (gitignored); use ``--backup-dir`` for another location.
 Backup folders are named ``YYYY-MM-DD-HHMMSS_<slug>`` and recorded in
 ``index.jsonl`` next to them. An in-repo backup directory is refused unless
 git confirms it is ignored.
+
+Repeated Realm downloads arrive with mangled folder names such as
+``Name (Name (...))-2``; uploading one nests the name deeper on every cycle.
+The installer detects this and offers to rename the world folder and the
+``LevelName`` inside ``level.dat`` back to the base name before installing.
+It keeps the original ``level.dat`` in ``backups/`` and records every change
+in ``index.jsonl``. Pass ``--keep-name`` to leave the world untouched.
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
@@ -27,8 +35,14 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from datetime import datetime
 from pathlib import Path
+
+try:
+    import nbt
+except ImportError:  # imported as tools.install from the repository root
+    from tools import nbt
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "pack"
@@ -140,9 +154,129 @@ def base_world_name(name: str) -> str:
 
 
 def backup_slug(name: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", base_world_name(name).lower()).strip("-")
+    text = unicodedata.normalize("NFKD", base_world_name(name))
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
     slug = slug[:48].rstrip("-")
     return slug or "world"
+
+
+def rename_target(world: Path) -> Path | None:
+    """The normalized folder for a Realms-mangled world name, or ``None``."""
+    base = base_world_name(world.name)
+    if base == world.name:
+        return None
+    return world.parent / base
+
+
+def fix_level_name(world: Path, backup_root: Path, label: str) -> bool:
+    """Rewrite a nested ``LevelName`` inside ``level.dat``.
+
+    The Realm slot takes its name from ``LevelName``, so the folder alone is
+    not enough. Returns ``True`` when the name was changed. The original
+    ``level.dat`` is copied into ``backup_root`` first and the change is
+    recorded in ``index.jsonl``.
+    """
+    level = world / "level.dat"
+    try:
+        data = nbt.load(level)
+    except (OSError, nbt.NBTError) as error:
+        print(f"Warning: could not read {level} ({error}); leaving the name inside.")
+        return False
+    storage = data.get("Data")
+    current = storage.get("LevelName") if isinstance(storage, dict) else None
+    if not isinstance(current, str):
+        return False
+    base = base_world_name(current)
+    if base == current:
+        return False
+    backup_root.mkdir(parents=True, exist_ok=True)
+    destination = unique_backup_path(backup_root, f"{label}_level.dat")
+    shutil.copy2(level, destination)
+    temporary = level.with_name(level.name + ".tmp")
+    try:
+        storage["LevelName"] = base
+        temporary.write_bytes(gzip.compress(nbt.serialize(data)))
+        os.replace(temporary, level)
+    except (OSError, nbt.NBTError) as error:
+        temporary.unlink(missing_ok=True)
+        print(
+            f"Warning: could not rewrite {level} ({error}); the original "
+            f"is kept at {destination}."
+        )
+        return False
+    append_index(
+        backup_root,
+        {
+            "backup": destination.name,
+            "created": datetime.now().astimezone().isoformat(timespec="seconds"),
+            "from": current,
+            "source_path": str(world),
+            "to": base,
+            "type": "level_name",
+        },
+    )
+    print(f'Level name inside the world: "{current}" -> "{base}"')
+    return True
+
+
+def normalize_world(world: Path, backup_root: Path, *, assume_yes: bool = False) -> Path:
+    """Offer to un-nest a Realms-mangled world name before installing.
+
+    Downloading a Realm repeatedly produces folder names such as
+    ``Name (Name (...))-2``; uploading one nests the name deeper every cycle.
+    This rewrites the nested ``LevelName``, renames the folder back to the
+    base name, and records both in ``backup_root``. Returns the world path to
+    continue with, which may be the unchanged original.
+    """
+    target = rename_target(world)
+    if target is None:
+        return world
+    if not assume_yes:
+        try:
+            answer = (
+                input(
+                    f'\nRename "{world.name}" to "{target.name}" before '
+                    "installing? [Y/n] "
+                )
+                .strip()
+                .lower()
+            )
+        except EOFError:
+            answer = "n"
+        if answer not in ("", "y", "yes"):
+            print("Keeping the existing world name.")
+            return world
+    ensure_backup_root_safe(backup_root)
+    now = datetime.now().astimezone()
+    label = f"{now:%Y-%m-%d-%H%M%S}_{backup_slug(world.name)}"
+    fix_level_name(world, backup_root, label)
+    if target.exists():
+        print(
+            f"Warning: {target} already exists; the world keeps its current "
+            "folder name. Remove or rename the older copy, then run this "
+            "again to fix the folder name too."
+        )
+        return world
+    original = world.name
+    try:
+        world.rename(target)
+    except OSError as error:
+        print(f"Warning: could not rename {world} ({error}); installing anyway.")
+        return world
+    backup_root.mkdir(parents=True, exist_ok=True)
+    append_index(
+        backup_root,
+        {
+            "created": now.isoformat(timespec="seconds"),
+            "from": original,
+            "source_path": str(world),
+            "to": target.name,
+            "type": "world_rename",
+        },
+    )
+    print(f'Renamed world: "{original}" -> "{target.name}"')
+    return target
 
 
 def world_mtime(world: Path) -> float:
@@ -294,6 +428,11 @@ def main() -> None:
         help="where to keep datapack backups (default: backups/ in this repo)",
     )
     parser.add_argument(
+        "--keep-name",
+        action="store_true",
+        help="do not offer to rename a Realms-mangled world name",
+    )
+    parser.add_argument(
         "--force", action="store_true", help="install even if the world looks open"
     )
     args = parser.parse_args()
@@ -342,6 +481,15 @@ def main() -> None:
         answer = input("\nWorld number to install into: ").strip() or "1"
         world = choose_world(worlds, answer)
 
+    backup_root = (
+        args.backup_dir.expanduser()
+        if args.backup_dir is not None
+        else DEFAULT_BACKUP_ROOT
+    )
+
+    if not args.keep_name:
+        world = normalize_world(world, backup_root)
+
     if not (world / "level.dat").is_file():
         raise SystemExit(f"{world} does not look like a world (no level.dat)")
 
@@ -353,11 +501,6 @@ def main() -> None:
     datapacks = world / "datapacks"
     if datapacks.is_dir() and any(datapacks.iterdir()):
         now = datetime.now().astimezone()
-        backup_root = (
-            args.backup_dir.expanduser()
-            if args.backup_dir is not None
-            else DEFAULT_BACKUP_ROOT
-        )
         ensure_backup_root_safe(backup_root)
         backup_root.mkdir(parents=True, exist_ok=True)
         label = f"{now:%Y-%m-%d-%H%M%S}_{backup_slug(world.name)}"
@@ -374,6 +517,7 @@ def main() -> None:
                 "source_label": source,
                 "source_path": str(world),
                 "world_name": world.name,
+                "type": "backup",
                 "tree_sha256": digest,
                 "file_count": files,
             },

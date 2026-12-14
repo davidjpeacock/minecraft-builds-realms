@@ -133,6 +133,13 @@ python3 tools/install.py --saves /path/to/saves "My World"
 python3 tools/install.py --backup-dir /path/to/backups "My World"
 ```
 
+Realm downloads arrive with mangled folder names such as
+`Name (Name (...))-2`, and uploading one nests the name deeper on every
+download/upload cycle. The installer detects this, offers to rename the world
+folder and the `LevelName` inside `level.dat` back to the base name before
+installing, keeps the original `level.dat` in `backups/`, and records both
+changes in `index.jsonl`. Pass `--keep-name` to leave the world untouched.
+
 Then upload that world to your Realm. Java Realms does not let you edit a
 running world's files; the pack reaches the Realm only inside the uploaded
 world.
@@ -176,27 +183,6 @@ Only operators can run these commands. On Java Realms the owner is an operator
 automatically; op friends under Configure -> Players. During a Realms
 minigame, nobody has command permission, including the owner; use a normal
 world slot.
-
-### If something goes wrong
-
-- **Unknown function, or a build is missing from the list.** Run
-  `/datapack list`. If `minecraft-builds-realms` is missing, the uploaded world
-  did not contain the pack. Have the agent rebuild, then install into the
-  world you will upload and upload that world. `/reload` cannot pull files
-  from your PC into a Realm.
-- **I changed a build but the game shows the old one.** Ask the agent to
-  rebuild with `tools/build.py --preview`; then run `tools/install.py` and
-  upload the world again. The repo's `pack/` being current does not update a
-  world that was never reinstalled.
-- **The site is too high, too low or flooded.** A site origin is its
-  north-west bottom corner. Read the site's `placement_hint` or generated
-  report. If the origin is below the surface, use
-  `/execute positioned ~ <y> ~ run function builds:<site>/place`.
-- **The structure-block preview is limited.** Preview stops at 48 blocks per
-  axis. The build still works with `/place template` or its site function; the
-  audit warns above 48 but does not fail.
-- **A dimension looks wrong.** All tool output and reports use `x × y × z`:
-  width, height, depth. A footprint is width × depth.
 
 ---
 
