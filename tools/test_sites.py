@@ -88,24 +88,38 @@ class SiteTests(unittest.TestCase):
             "execute positioned ~ ~ ~ run function builds:sites/harbor/place",
         )
 
+    def test_member_build_paths_are_allowed(self) -> None:
+        site = Site(
+            "harbor",
+            members=(("buildings/fortifications/keep", (0, 0, 0)),),
+        )
+        self.assertEqual(
+            site.commands(),
+            ["place template builds:buildings/fortifications/keep ~ ~ ~"],
+        )
+        for name in ("../keep", "buildings//keep", "buildings/../keep"):
+            with self.subTest(name=name):
+                with self.assertRaises(SiteError):
+                    Site("bad", members=((name, (0, 0, 0)),))
+
 
 class SiteLoaderTests(unittest.TestCase):
     def test_repository_sites_load_for_their_builds(self) -> None:
         builds = load_all()
         sites = load_sites(builds)
-        self.assertEqual([site.name for site in sites], ["first_keep"])
+        self.assertEqual([site.name for site in sites], ["keep"])
         self.assertEqual(
             sites[0].members,
             (
-                ("first_keep_island", (0, 0, 0)),
-                ("first_keep", (4, 11, 4)),
-                ("first_keep_dock", (11, 0, -9)),
+                ("terrain/keep_island", (0, 0, 0)),
+                ("buildings/fortifications/keep", (4, 11, 4)),
+                ("infrastructure/keep_dock", (11, 0, -9)),
             ),
         )
 
     def test_missing_member_build_is_rejected(self) -> None:
         class OnlyKeep:
-            name = "first_keep"
+            name = "buildings/fortifications/keep"
 
         with self.assertRaises(SiteError):
             load_sites([OnlyKeep()])

@@ -31,6 +31,26 @@ the pack, upload the world and confirm the result in-game.
 No third-party Python packages are required. Registry regeneration is
 documented in `tools/generate_registry.py`.
 
+## How the catalogue is organised
+
+`builds/` holds one recipe per structure, filed by its primary kind. The
+relative path is the build ID, so a recipe at
+`builds/buildings/dwellings/<name>.py` is placed with
+`/place template builds:buildings/dwellings/<name> ~ ~ ~`.
+
+- `builds/buildings/dwellings/` — places to live.
+- `builds/buildings/fortifications/` — keeps, towers, walls, gates.
+- `builds/buildings/communal/` — halls, inns, markets, shrines.
+- `builds/buildings/production/` — workshops, barns, farms, mills, storage.
+- `builds/infrastructure/` — docks, bridges, roads, wells.
+- `builds/terrain/` — islands, outcrops, trees and landforms.
+- `builds/props/` — small standalone decorations.
+
+Builds that deliberately go together are grouped by a site in `sites/`;
+they keep their own category folders so each build can be reused. Each
+recipe carries a short creative `DESCRIPTION`, shown at the top of its
+generated preview and in the `builds:list` hover.
+
 ## Guided build session
 
 The agent writes and iterates on the recipe, runs the build and audit, and
@@ -60,18 +80,18 @@ Put your recommended option first and include a "You decide" option in every
 question. Skip anything I already answered in this message. If I say
 "surprise me" or "you decide", skip the questions and start.
 
-Generate a short lowercase name from my answers, then show a one-paragraph
-brief: name, footprint, floors, rooms, style, setting and placement. Ask once
-to start, change an answer, or let you choose the rest. That is the last
-question.
+Choose the category folder from my answers and generate a short lowercase
+name, then show a one-paragraph brief: name, category, footprint, floors,
+rooms, style, setting and placement. Ask once to start, change an answer, or
+let you choose the rest. That is the last question.
 
 After that, build without asking anything else unless you are blocked. Make
 sensible assumptions and report them. Follow AGENTS.md: put the brief in the
-build docstring, use a site placement_hint if this is a site, and never
-hand-edit pack/ or previews/. Do not copy dimensions or heights from bundled
-builds. Run:
+build docstring, set the creative DESCRIPTION constant, use a site
+placement_hint if this is a site, and never hand-edit pack/ or previews/.
+Do not copy dimensions or heights from bundled builds. Run:
   python3 tools/build.py --preview
-  python3 tools/audit.py <name> --strict
+  python3 tools/audit.py <category>/<name> --strict
 Fix every audit error, review the previews, run the full test suite listed in
 AGENTS.md, and report files changed, dimensions, room list, audit output,
 preview paths and anything you could not verify.
@@ -136,7 +156,7 @@ world.
 In-game, click a name in `builds:list` to insert its placement command:
 
 ```text
-/place template builds:<build> ~ ~ ~
+/place template builds:<category>/<name> ~ ~ ~
 ```
 
 or click a site to insert:
