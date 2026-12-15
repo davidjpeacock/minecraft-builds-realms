@@ -8,7 +8,7 @@ It is 33 x 13 x 34 (x, y, z). The origin is the north-west bottom corner at
 garden ground level (y=0 is the surface block; feet on the ground are at y=1).
 The front garden and round teal-green door face south. In game, stand at the
 north-west corner of the build footprint on level ground and place with
-``/place template builds:hillburrow ~ ~-1 ~``; then walk around to the south
+``/place template builds:buildings/dwellings/hillburrow ~ ~-1 ~``; then walk around to the south
 garden and front door.
 
 Floors (feet Y)
@@ -64,10 +64,14 @@ import math
 
 from tools.builder import Builder
 from tools.items import item, text, written_book
-from tools.loot import load_and_register as register_loot_tables
+from tools.loot import load_and_register, registered_tables
 
-# Keep direct recipe loads (preview/site tests) aware of this build's tables.
-register_loot_tables()
+DESCRIPTION = (
+    "A cosy one-floor hobbit home dug into a lush green hillside, its round "
+    "teal door tucked beneath a grassy brow. Inside, a warm wood-and-plaster "
+    "burrow holds a hearth kitchen, sitting room, curio study and a "
+    "cryptozoologist's collection of strange relics."
+)
 
 SIZE = (33, 13, 34)
 
@@ -343,7 +347,11 @@ def declare_rooms(b: Builder) -> None:
 
 
 def build() -> Builder:
-    b = Builder("hillburrow", size=SIZE)
+    # Keep the recipe loadable on its own: tools/build.py preloads loot tables.
+    if "chests/cryptid_relics" not in registered_tables():
+        load_and_register()
+
+    b = Builder("buildings/dwellings/hillburrow", size=SIZE)
     declare_rooms(b)
 
     b.clear((0, 1, 0), (32, 12, 33))
