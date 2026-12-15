@@ -40,13 +40,20 @@ Furniture and containers (furnished, standalone):
 Placement:
 - Standalone build, no site declaration. Stand at the north-west bottom
   corner of the footprint on coastal grass, sand or stone and run:
-  /place template builds:tide_coop ~ ~-1 ~
+  /place template builds:buildings/production/tide_coop ~ ~-1 ~
   (y=0 replaces the ground-surface block; the interior floor is flush with
   the surrounding feet level).
 """
 
 from tools.builder import Builder
 from tools.items import item
+
+DESCRIPTION = (
+    "A very small, overgrown coastal chicken house with weathered plaster, "
+    "dark-oak timbers and a mossy stepped roof. Inside are hay-bale nests, "
+    "a feed trough and a perch for the resident chickens, with flowers and "
+    "azalea bushes spilling around the walls."
+)
 
 SIZE = (9, 8, 9)
 
@@ -147,7 +154,7 @@ def perimeter(x: int, z: int) -> bool:
 
 
 def build() -> Builder:
-    b = Builder("tide_coop", size=SIZE)
+    b = Builder("buildings/production/tide_coop", size=SIZE)
     b.floor("ground", 1)
     b.entrance((4, 1, 6))
     b.room(
