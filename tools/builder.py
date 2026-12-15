@@ -815,10 +815,10 @@ class Builder(Build):
                 x = origin[0] + dx * step + px * width_step
                 z = origin[2] + dz * step + pz * width_step
                 pos = (x, y, z)
-                for head in (1, 2):
+                for head in (1, 2, 3):
                     if self.is_solid((x, y + head, z)):
                         raise BuilderError(
-                            f"stair step {pos} lacks two-block headroom"
+                            f"stair step {pos} lacks three-block headroom"
                         )
                 if y > base_y and support is not None:
                     fill = (

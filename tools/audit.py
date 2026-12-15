@@ -2173,12 +2173,14 @@ def check_stairs(
         for pos in sorted(flight):
             x, y, z = pos
             if not (
-                grid.passable((x, y + 1, z)) and grid.passable((x, y + 2, z))
+                grid.passable((x, y + 1, z))
+                and grid.passable((x, y + 2, z))
+                and grid.passable((x, y + 3, z))
             ):
                 report.add(
                     "error",
                     "stairs",
-                    "stair step lacks two-block headroom",
+                    "stair step lacks three-block headroom",
                     pos,
                 )
 
