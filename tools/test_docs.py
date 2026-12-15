@@ -9,10 +9,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def recipe_names(directory: str) -> set[str]:
+    root = ROOT / directory
     return {
-        path.stem
-        for path in (ROOT / directory).glob("*.py")
-        if not path.name.startswith("_")
+        path.relative_to(root).with_suffix("").as_posix()
+        for path in root.rglob("*.py")
+        if not path.name.startswith("_") and "__pycache__" not in path.parts
     }
 
 

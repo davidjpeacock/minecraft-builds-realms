@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile builds/*.py into a Java 26.4 data pack.
+"""Compile builds/**/*.py into a Java 26.4 data pack.
 
 Run from anywhere:
 
@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import textwrap
 import zipfile
 from pathlib import Path
 
@@ -46,6 +47,32 @@ def build_size(build: Build) -> tuple[int, int, int]:
     return (high[0] + 1, high[1] + 1, high[2] + 1)
 
 
+def _list_label(value: str) -> str:
+    return value.replace("_", " ").replace("-", " ").replace(".", " ").title()
+
+
+def _hover_text(build: Build, size: str) -> str:
+    lines = [build.name, f"{size} - click to insert"]
+    if build.description:
+        lines.append(
+            textwrap.fill(
+                build.description,
+                width=54,
+                break_long_words=False,
+                break_on_hyphens=False,
+            )
+        )
+    return "\n".join(lines)
+
+
+def _prune_empty_dirs(directory: Path) -> None:
+    if not directory.is_dir():
+        return
+    for path in sorted(directory.rglob("*"), reverse=True):
+        if path.is_dir() and not any(path.iterdir()):
+            path.rmdir()
+
+
 def make_list_function(builds: list[Build], sites: list[Site] | None = None) -> str:
     lines = [
         "tellraw @s "
@@ -62,12 +89,26 @@ def make_list_function(builds: list[Build], sites: list[Site] | None = None) -> 
             separators=(",", ":"),
         ),
     ]
+    current_category: str | None = None
     for build in sorted(builds, key=lambda b: b.name):
+        category = build.name.split("/", 1)[0] if "/" in build.name else ""
+        if category != current_category:
+            lines.append(
+                "tellraw @s "
+                + json.dumps(
+                    {
+                        "text": _list_label(category) if category else "Builds",
+                        "color": "gold",
+                    },
+                    separators=(",", ":"),
+                )
+            )
+            current_category = category
         size = "x".join(str(v) for v in build_size(build))
         component = [
             {"text": "- ", "color": "gray"},
             {
-                "text": build.name,
+                "text": Path(build.name).name,
                 "color": "aqua",
                 "click_event": {
                     "action": "suggest_command",
@@ -75,7 +116,7 @@ def make_list_function(builds: list[Build], sites: list[Site] | None = None) -> 
                 },
                 "hover_event": {
                     "action": "show_text",
-                    "value": f"{size} - click to insert",
+                    "value": _hover_text(build, size),
                 },
             },
         ]
@@ -130,7 +171,7 @@ def make_list_function(builds: list[Build], sites: list[Site] | None = None) -> 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        description="Compile builds/*.py into a Java 26.4 data pack"
+        description="Compile builds/**/*.py into a Java 26.4 data pack"
     )
     parser.add_argument(
         "--preview",
@@ -207,13 +248,15 @@ def main(argv: list[str] | None = None) -> None:
     place_dir.mkdir(parents=True, exist_ok=True)
 
     # pack/ is generated, so clear old output before writing the new set.
-    for path in structure_dir.glob("*.nbt"):
+    for path in structure_dir.rglob("*.nbt"):
         path.unlink()
     for path in loot_table_dir.rglob("*.json"):
         path.unlink()
     if function_dir.exists():
         for path in function_dir.rglob("*.mcfunction"):
             path.unlink()
+    for directory in (structure_dir, loot_table_dir, function_dir):
+        _prune_empty_dirs(directory)
 
     meta = {
         "pack": {
@@ -238,9 +281,9 @@ def main(argv: list[str] | None = None) -> None:
         place_function = (
             f"place template {NAMESPACE}:{build.name} ~ ~ ~\n"
         )
-        (place_dir / f"{build.name}.mcfunction").write_text(
-            place_function, encoding="utf-8"
-        )
+        place_path = place_dir / f"{build.name}.mcfunction"
+        place_path.parent.mkdir(parents=True, exist_ok=True)
+        place_path.write_text(place_function, encoding="utf-8")
 
         size = "x".join(str(v) for v in build_size(build))
         entity_text = f"  {entity_count} entities" if entity_count else ""

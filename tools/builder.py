@@ -453,6 +453,8 @@ class Builder(Build):
 
     # -- layout metadata -------------------------------------------------
     def floor(self, name: str, feet_y: int) -> None:
+        """Name a feet level for reports, preview plans and the audit."""
+
         label = _label(name, "floor")
         if not _is_int(feet_y):
             raise BuilderError("floor feet_y must be an integer")
@@ -470,6 +472,8 @@ class Builder(Build):
         floor: str | None = None,
         target: Pos | None = None,
     ) -> None:
+        """Declare a room from one inclusive box or a list of boxes."""
+
         label = _label(name, "room")
         if label in self.rooms:
             raise BuilderError(f"duplicate room name {label!r}")
@@ -481,9 +485,13 @@ class Builder(Build):
         self.rooms[label] = RoomSpec(label, boxes, floor, target)
 
     def entrance(self, pos) -> None:
+        """Record the feet cell just inside the main entrance."""
+
         self.entrance_pos = _as_pos(pos)
 
     def anchor(self, name: str, pos) -> Pos:
+        """Record a named position for reports and later helpers."""
+
         label = _label(name, "anchor")
         if label in self.anchors:
             raise BuilderError(f"duplicate anchor name {label!r}")
@@ -492,6 +500,8 @@ class Builder(Build):
         return value
 
     def exterior(self) -> None:
+        """Mark a structure-only build: structural checks, no room walkability."""
+
         self.is_exterior = True
 
     # -- validation ------------------------------------------------------
@@ -509,6 +519,8 @@ class Builder(Build):
             raise BuilderError(f"{what} {pos} is outside build size {size}")
 
     def validate_metadata(self) -> None:
+        """Check floors, rooms, anchors and openings against the build size."""
+
         size = self._effective_size()
         if size is None:
             return
@@ -726,6 +738,8 @@ class Builder(Build):
         open: bool = True,
         name: str | None = None,
     ) -> None:
+        """Place a fence gate opening, open by default."""
+
         origin = _as_pos(pos)
         facing = _facing(facing)
         existing = self.get(origin)
@@ -883,6 +897,8 @@ class Builder(Build):
         block: str = FENCE,
         name: str | None = None,
     ) -> None:
+        """Place a fence or wall run, checking support below each cell."""
+
         placed: list[Pos] = []
         for raw in cells:
             pos = _as_pos(raw)
@@ -981,6 +997,8 @@ class Builder(Build):
         block: str = "minecraft:oak_stairs",
         name: str | None = None,
     ) -> None:
+        """Place a single stair block as a chair facing ``facing``."""
+
         origin = _as_pos(pos)
         facing = _facing(facing)
         self.set(
@@ -1004,6 +1022,8 @@ class Builder(Build):
         block: str = "minecraft:red_bed",
         name: str | None = None,
     ) -> None:
+        """Place a bed foot/head pair with ``pos`` as the foot."""
+
         foot = _as_pos(pos)
         facing = _facing(facing)
         dx, dz = _direction(facing)
@@ -1053,6 +1073,8 @@ class Builder(Build):
         blocks: Sequence[str],
         name: str | None = None,
     ) -> None:
+        """Place counters or appliances from ``start`` along ``direction``."""
+
         origin = _as_pos(start)
         direction = _facing(direction)
         dx, dz = _direction(direction)
@@ -1072,6 +1094,8 @@ class Builder(Build):
         block: str = "minecraft:bookshelf",
         name: str | None = None,
     ) -> None:
+        """Fill a bookshelf run against the solid wall side ``against``."""
+
         low = _as_pos(low)
         high = _as_pos(high)
         low, high = (
@@ -1226,6 +1250,8 @@ class Builder(Build):
         patterns=None,
         name: str | None = None,
     ) -> None:
+        """Place a wall banner with optional patterns."""
+
         origin = _as_pos(pos)
         facing = _facing(facing)
         block = f"minecraft:{color}_wall_banner"
@@ -1246,6 +1272,8 @@ class Builder(Build):
         patterns=None,
         name: str | None = None,
     ) -> None:
+        """Place a standing banner with rotation and optional patterns."""
+
         origin = _as_pos(pos)
         if not _is_int(rotation) or not 0 <= rotation <= 15:
             raise BuilderError("banner rotation must be an integer from 0 to 15")

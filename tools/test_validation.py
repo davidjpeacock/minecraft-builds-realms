@@ -132,5 +132,24 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("unknown painting variant", str(caught.exception))
 
 
+class BuildNameTests(unittest.TestCase):
+    def test_nested_path_names_are_valid(self) -> None:
+        build = Build("buildings/fortifications/keep")
+        self.assertEqual(build.name, "buildings/fortifications/keep")
+
+    def test_invalid_path_names_are_rejected(self) -> None:
+        for name in (
+            "buildings//keep",
+            "buildings/../keep",
+            "buildings/./keep",
+            "/buildings/keep",
+            "buildings/keep/",
+            "Buildings/keep",
+        ):
+            with self.subTest(name=name):
+                with self.assertRaises(ValueError):
+                    Build(name)
+
+
 if __name__ == "__main__":
     unittest.main()
