@@ -140,7 +140,14 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(max_contiguous_run([(1, 1), (3, 3)]), 1)
 
     def test_current_builds_pass(self) -> None:
-        for name in ("first_keep", "first_keep_island", "first_keep_dock"):
+        for name in (
+            "buildings/fortifications/keep",
+            "terrain/keep_island",
+            "infrastructure/keep_dock",
+            "buildings/fortifications/moss_hollow_ruin",
+            "buildings/dwellings/keeper_hut",
+            "buildings/dwellings/mushroom_cottage",
+        ):
             build = load_recipe(BUILDS_DIR / f"{name}.py")
             report = audit_build(build)
             self.assertTrue(
@@ -148,23 +155,23 @@ class AuditTests(unittest.TestCase):
                 f"{name}: " + "; ".join(issue.message for issue in report.errors),
             )
 
-    def test_first_keep_has_all_rooms(self) -> None:
-        build = load_recipe(BUILDS_DIR / "first_keep.py")
+    def test_keep_has_all_rooms(self) -> None:
+        build = load_recipe(BUILDS_DIR / "buildings/fortifications/keep.py")
         report = audit_build(build)
         self.assertTrue(report.passed)
         self.assertEqual(report.stats["rooms"], 10)
         self.assertEqual(report.stats["rooms_reachable"], 10)
         self.assertEqual(report.stats["stair_flights"], 3)
 
-    def test_first_keep_second_floor_gates_are_open(self) -> None:
-        build = load_recipe(BUILDS_DIR / "first_keep.py")
+    def test_keep_second_floor_gates_are_open(self) -> None:
+        build = load_recipe(BUILDS_DIR / "buildings/fortifications/keep.py")
         for pos in ((3, 8, 13), (4, 8, 13), (5, 8, 13)):
             block_id, props, _nbt = build._blocks[pos]
             self.assertEqual(block_id, "minecraft:dark_oak_fence_gate")
             self.assertEqual(props.get("open"), "true")
 
     def test_island_dock_step_faces_the_keep(self) -> None:
-        build = load_recipe(BUILDS_DIR / "first_keep_island.py")
+        build = load_recipe(BUILDS_DIR / "terrain/keep_island.py")
         for x in (13, 14):
             block_id, props, _nbt = build._blocks[(x, 12, 1)]
             self.assertEqual(block_id, "minecraft:polished_blackstone_stairs")

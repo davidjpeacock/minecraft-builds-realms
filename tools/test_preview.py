@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 
 from tools import preview
 from tools.audit import audit_build
+from tools.build import make_list_function
 from tools.nbt import Byte
 from tools.recipes import load_all
 from tools.site import Site
@@ -62,7 +63,7 @@ class PreviewTests(unittest.TestCase):
     # -- analysis ---------------------------------------------------------
 
     def test_material_counts_and_volume(self) -> None:
-        analysis = self.analyses["first_keep"]
+        analysis = self.analyses["buildings/fortifications/keep"]
         self.assertEqual(analysis.non_air_cells, 4053)
         self.assertEqual(analysis.air_cells, 5307)
         self.assertEqual(analysis.untouched_cells, 0)
@@ -72,7 +73,7 @@ class PreviewTests(unittest.TestCase):
             sum(material.count for material in analysis.materials),
             analysis.non_air_cells,
         )
-        island = self.analyses["first_keep_island"]
+        island = self.analyses["terrain/keep_island"]
         self.assertEqual(
             island.non_air_cells + island.air_cells + island.untouched_cells,
             island.volume,
@@ -80,7 +81,7 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(island.untouched_cells, 5782)
 
     def test_floor_metadata_and_room_routes(self) -> None:
-        analysis = self.analyses["first_keep"]
+        analysis = self.analyses["buildings/fortifications/keep"]
         self.assertEqual(
             [(floor.label, floor.feet_y, floor.band_top) for floor in analysis.floors],
             [
@@ -99,7 +100,7 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(analysis.room_sources[name], "explicit")
 
     def test_openings_are_grouped_and_named(self) -> None:
-        analysis = self.analyses["first_keep"]
+        analysis = self.analyses["buildings/fortifications/keep"]
         doors = [opening for opening in analysis.openings if opening.kind == "door"]
         gates = [opening for opening in analysis.openings if opening.kind == "gate"]
         self.assertEqual([opening.label for opening in doors], ["D1", "D2"])
@@ -111,26 +112,26 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(len(gates[0].cells), 3)
 
     def test_site_metadata_commands_and_bounds(self) -> None:
-        site = self.site_by_name["first_keep"]
+        site = self.site_by_name["keep"]
         self.assertEqual(
             site.members,
             (
-                ("first_keep_island", (0, 0, 0)),
-                ("first_keep", (4, 11, 4)),
-                ("first_keep_dock", (11, 0, -9)),
+                ("terrain/keep_island", (0, 0, 0)),
+                ("buildings/fortifications/keep", (4, 11, 4)),
+                ("infrastructure/keep_dock", (11, 0, -9)),
             ),
         )
         self.assertEqual(
             site.commands(),
             [
-                "place template builds:first_keep_island ~ ~ ~",
-                "place template builds:first_keep ~4 ~11 ~4",
-                "place template builds:first_keep_dock ~11 ~ ~-9",
+                "place template builds:terrain/keep_island ~ ~ ~",
+                "place template builds:buildings/fortifications/keep ~4 ~11 ~4",
+                "place template builds:infrastructure/keep_dock ~11 ~ ~-9",
             ],
         )
         self.assertEqual(
             site.suggest(),
-            "execute positioned ~ ~ ~ run function builds:first_keep/place",
+            "execute positioned ~ ~ ~ run function builds:keep/place",
         )
         sites = preview._collect_sites(self.builds, self.sites)
         self.assertEqual(len(sites), 1)
@@ -142,10 +143,23 @@ class PreviewTests(unittest.TestCase):
 
     def test_floor_plan_labels_and_xml(self) -> None:
         cases = {
-            "first_keep-floor-ground.svg": ("great hall", "D1", "entrance"),
-            "first_keep-floor-second.svg": ("study/library", "G1"),
-            "first_keep-floor-third.svg": ("solar", "dressing room"),
-            "first_keep-floor-roof.svg": ("roof terrace", "D2"),
+            "buildings/fortifications/keep-floor-ground.svg": (
+                "great hall",
+                "D1",
+                "entrance",
+            ),
+            "buildings/fortifications/keep-floor-second.svg": (
+                "study/library",
+                "G1",
+            ),
+            "buildings/fortifications/keep-floor-third.svg": (
+                "solar",
+                "dressing room",
+            ),
+            "buildings/fortifications/keep-floor-roof.svg": (
+                "roof terrace",
+                "D2",
+            ),
         }
         for filename, labels in cases.items():
             with self.subTest(filename=filename):
@@ -160,7 +174,7 @@ class PreviewTests(unittest.TestCase):
                 self.assertNotIn(str(preview.PREVIEWS_DIR.parent), content)
 
     def test_isometric_output_is_deterministic(self) -> None:
-        analysis = self.analyses["first_keep"]
+        analysis = self.analyses["buildings/fortifications/keep"]
         cells = {pos: cell[0] for pos, cell in analysis.grid.cells.items()}
         first = preview.render_iso(
             cells, title="Deterministic iso", subtitle="test"
@@ -174,25 +188,25 @@ class PreviewTests(unittest.TestCase):
         self.assertIn("Deterministic iso", first)
 
     def test_site_plan_uses_short_member_labels(self) -> None:
-        content = self.bundle.files[Path("first_keep-site-plan.svg")]
+        content = self.bundle.files[Path("keep-site-plan.svg")]
         ElementTree.fromstring(content)
-        for label in ("Island", "First Keep", "Dock"):
+        for label in ("Island", "Keep", "Dock"):
             self.assertIn(label, content)
         self.assertIn("28 x 35", content)
         self.assertIn("(0, 0, -9) to (27, 36, 25)", content)
 
-        iso = self.bundle.files[Path("first_keep-site-iso.svg")]
+        iso = self.bundle.files[Path("keep-site-iso.svg")]
         ElementTree.fromstring(iso)
-        for label in ("Island", "First Keep", "Dock"):
+        for label in ("Island", "Keep", "Dock"):
             self.assertIn(label, iso)
 
     def test_report_contains_counts_bounds_and_names(self) -> None:
-        report = self.bundle.files[Path("first_keep.md")]
+        report = self.bundle.files[Path("buildings/fortifications/keep.md")]
         self.assertIn("| Non-air blocks | 4,053 |", report)
         self.assertIn("`minecraft:deepslate_bricks`", report)
         self.assertIn("10/10 rooms reachable", report)
         self.assertIn(
-            "| [floor-ground](first_keep-floor-ground.svg) | ground | 2 | 2-6 |",
+            "| [floor-ground](keep-floor-ground.svg) | ground | 2 | 2-6 |",
             report,
         )
         self.assertIn("## Room targets", report)
@@ -203,12 +217,42 @@ class PreviewTests(unittest.TestCase):
         self.assertIn("ground-to-second", report)
         self.assertNotIn("## Site", report)
 
-        island = self.bundle.files[Path("first_keep_island.md")]
+        island = self.bundle.files[Path("terrain/keep_island.md")]
         self.assertNotIn("## Site", island)
 
+    def test_catalog_metadata_is_present(self) -> None:
+        keep = self.by_name["buildings/fortifications/keep"]
+        self.assertEqual(keep.roles, ("residence",))
+        for build in self.builds:
+            with self.subTest(build=build.name):
+                self.assertTrue(build.description)
+
+        report = self.bundle.files[Path("buildings/fortifications/keep.md")]
+        self.assertIn("## About", report)
+        self.assertIn(keep.description, report)
+        self.assertIn("| Roles | residence |", report)
+
+    def test_builds_list_groups_categories_and_shows_descriptions(self) -> None:
+        lines = make_list_function(self.builds, self.sites)
+        self.assertIn('"text":"Buildings"', lines)
+        self.assertIn('"text":"Infrastructure"', lines)
+        self.assertIn('"text":"Terrain"', lines)
+        self.assertIn(
+            "place template builds:buildings/fortifications/keep ~ ~ ~",
+            lines,
+        )
+        self.assertIn("A wind-bitten deepslate keep", lines)
+
+    def test_build_without_description_has_no_about_section(self) -> None:
+        build = make_exterior("plain_exterior")
+        bundle = preview.generate_previews(
+            [build], reports=[audit_build(build)]
+        )
+        self.assertNotIn("## About", bundle.files[Path("plain_exterior.md")])
+
     def test_site_report_is_standalone(self) -> None:
-        report = self.bundle.files[Path("first_keep-site.md")]
-        self.assertIn("# First Keep site", report)
+        report = self.bundle.files[Path("keep-site.md")]
+        self.assertIn("# Keep site", report)
         self.assertIn("| Members | 3 |", report)
         self.assertIn("| Footprint | 28 x 35 |", report)
         self.assertIn(
@@ -217,11 +261,14 @@ class PreviewTests(unittest.TestCase):
             report,
         )
         self.assertIn(
-            "execute positioned ~ ~ ~ run function builds:first_keep/place",
+            "execute positioned ~ ~ ~ run function builds:keep/place",
             report,
         )
-        self.assertIn("| `first_keep_island` | Island | (0, 0, 0) |", report)
-        self.assertIn("place template builds:first_keep ~4 ~11 ~4", report)
+        self.assertIn("| `terrain/keep_island` | Island | (0, 0, 0) |", report)
+        self.assertIn(
+            "place template builds:buildings/fortifications/keep ~4 ~11 ~4",
+            report,
+        )
 
     def test_generated_files_contain_no_private_paths(self) -> None:
         root = str(preview.PREVIEWS_DIR.parent)
@@ -327,7 +374,7 @@ class PreviewTests(unittest.TestCase):
         self.assertIn(Path("generic_no_audit-plan.svg"), bundle.files)
         self.assertIn(Path("generic_no_audit.md"), bundle.files)
 
-    def test_generic_site_without_first_keep_constants(self) -> None:
+    def test_generic_site_without_keep_constants(self) -> None:
         tower_a = make_exterior("tower_a", size=(3, 4, 3))
         tower_b = make_exterior("tower_b", size=(2, 3, 2))
         tower_b.clear((0, 1, 0), (1, 2, 1))
@@ -402,17 +449,24 @@ class PreviewTests(unittest.TestCase):
 
     def test_named_preview_refreshes_dependent_site(self) -> None:
         bundle = preview.generate_previews(
-            self.builds, self.sites, reports=self.reports, only={"first_keep"}
+            self.builds,
+            self.sites,
+            reports=self.reports,
+            only={"buildings/fortifications/keep"},
         )
         self.assertFalse(bundle.full)
-        self.assertEqual(bundle.build_names, {"first_keep"})
-        self.assertEqual(bundle.site_names, {"first_keep"})
-        self.assertIn(Path("first_keep.md"), bundle.files)
-        self.assertIn(Path("first_keep-floor-ground.svg"), bundle.files)
-        self.assertIn(Path("first_keep-site.md"), bundle.files)
-        self.assertIn(Path("first_keep-site-iso.svg"), bundle.files)
-        self.assertNotIn(Path("first_keep_dock-iso.svg"), bundle.files)
-        self.assertNotIn(Path("first_keep_island-iso.svg"), bundle.files)
+        self.assertEqual(bundle.build_names, {"buildings/fortifications/keep"})
+        self.assertEqual(bundle.site_names, {"keep"})
+        self.assertIn(
+            Path("buildings/fortifications/keep.md"), bundle.files
+        )
+        self.assertIn(
+            Path("buildings/fortifications/keep-floor-ground.svg"), bundle.files
+        )
+        self.assertIn(Path("keep-site.md"), bundle.files)
+        self.assertIn(Path("keep-site-iso.svg"), bundle.files)
+        self.assertNotIn(Path("infrastructure/keep_dock-iso.svg"), bundle.files)
+        self.assertNotIn(Path("terrain/keep_island-iso.svg"), bundle.files)
 
     def test_write_previews_removes_only_stale_selected_files(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -422,21 +476,27 @@ class PreviewTests(unittest.TestCase):
             for relative in self.bundle.files:
                 self.assertTrue((output / relative).is_file())
 
-            stale_first_keep = output / "first_keep-floor-old.svg"
+            stale_keep = output / "buildings/fortifications/keep-floor-old.svg"
             stale_other = output / "other-build-iso.svg"
             stale_other_site = output / "other-site-site.md"
-            stale_first_keep.write_text("stale", encoding="utf-8")
+            stale_keep.parent.mkdir(parents=True, exist_ok=True)
+            stale_keep.write_text("stale", encoding="utf-8")
             stale_other.write_text("stale", encoding="utf-8")
             stale_other_site.write_text("stale", encoding="utf-8")
 
             partial = preview.generate_previews(
-                self.builds, self.sites, reports=self.reports, only={"first_keep"}
+                self.builds,
+                self.sites,
+                reports=self.reports,
+                only={"buildings/fortifications/keep"},
             )
             preview.write_previews(partial, output)
-            self.assertFalse(stale_first_keep.exists())
+            self.assertFalse(stale_keep.exists())
             self.assertTrue(stale_other.exists())
             self.assertTrue(stale_other_site.exists())
-            self.assertTrue((output / "first_keep_island-iso.svg").exists())
+            self.assertTrue(
+                (output / "terrain/keep_island-iso.svg").exists()
+            )
 
     def test_committed_previews_are_current(self) -> None:
         directory = preview.PREVIEWS_DIR
@@ -459,13 +519,13 @@ class PreviewTests(unittest.TestCase):
                 "run `python3 tools/build.py --preview`",
             )
         existing = {
-            path
-            for path in directory.iterdir()
+            path.relative_to(directory)
+            for path in directory.rglob("*")
             if path.is_file() and path.suffix in {".svg", ".md"}
         }
         self.assertEqual(
             existing,
-            expected,
+            set(self.bundle.files),
             "stale preview files exist; run `python3 tools/build.py --preview`",
         )
 

@@ -14,6 +14,7 @@ from typing import Iterable
 Pos = tuple[int, int, int]
 
 SITE_NAME_RE = re.compile(r"^[a-z0-9_.-]+$")
+MEMBER_NAME_RE = re.compile(r"^[a-z0-9_.-]+(?:/[a-z0-9_.-]+)*$")
 FUNCTION_PART_RE = re.compile(r"^[a-z0-9_.-]+$")
 
 
@@ -102,7 +103,11 @@ class Site:
             raise SiteError(
                 "site members must be (build, offset) or (build, offset, label)"
             )
-        if not isinstance(member.build, str) or not SITE_NAME_RE.fullmatch(member.build):
+        if (
+            not isinstance(member.build, str)
+            or not MEMBER_NAME_RE.fullmatch(member.build)
+            or any(part in {".", ".."} for part in member.build.split("/"))
+        ):
             raise SiteError(f"invalid member build name {member.build!r}")
         offset = _as_pos(member.offset)
         if member.label is not None:

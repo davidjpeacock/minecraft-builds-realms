@@ -8,7 +8,7 @@ carry a ``LootTable`` and optional ``LootTableSeed``; the game ignores
 
 The module is data-driven: container families are identified from the committed
 block registry, and item limits come from the generated item defaults. Recipes
-never need to know which blocks the First Keep uses.
+never need to know which blocks the keep uses.
 """
 
 from __future__ import annotations

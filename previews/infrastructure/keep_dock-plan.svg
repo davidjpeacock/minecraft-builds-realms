@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="348" viewBox="0 0 560 348" role="img">
+<title>keep_dock Whole build floor plan</title>
+<desc>Top-down plan of keep_dock, Whole build, feet y=0. North is up.</desc>
+<rect x="0" y="0" width="100%" height="100%" fill="#f7f7f4"/>
+<text x="24" y="28" font-family="sans-serif" font-size="20" text-anchor="start" fill="#1b1b1b" font-weight="bold">Keep Dock - Whole build</text>
+<text x="24" y="48" font-family="sans-serif" font-size="11" text-anchor="start" fill="#5f5f58" font-weight="normal">feet y=0 - 7 x 10 plan - Minecraft 26.4 - 1 cell = 1 block</text>
+<rect x="217" y="62" width="126" height="180" fill="#fbfbf8" stroke="#c9c9c4" stroke-width="1"/>
+<path d="M217 62h18v18h-18zM217 80h18v18h-18zM217 98h18v18h-18zM217 116h18v18h-18zM217 134h18v18h-18zM217 152h18v18h-18zM217 170h18v18h-18zM217 188h18v18h-18zM217 206h18v18h-18zM217 224h18v18h-18zM325 62h18v18h-18zM325 80h18v18h-18zM325 98h18v18h-18zM325 116h18v18h-18zM325 134h18v18h-18zM325 152h18v18h-18zM325 170h18v18h-18zM325 188h18v18h-18zM325 206h18v18h-18zM325 224h18v18h-18z" fill="#e9e9e3" stroke="none"/>
+<path d="M235 224h18v18h-18zM253 62h18v18h-18zM253 98h18v18h-18zM253 116h18v18h-18zM253 134h18v18h-18zM253 152h18v18h-18zM253 170h18v18h-18zM253 188h18v18h-18zM253 206h18v18h-18zM253 224h18v18h-18zM271 62h18v18h-18zM271 80h18v18h-18zM271 98h18v18h-18zM271 116h18v18h-18zM271 134h18v18h-18zM271 152h18v18h-18zM271 170h18v18h-18zM271 188h18v18h-18zM271 206h18v18h-18zM271 224h18v18h-18zM289 62h18v18h-18zM289 98h18v18h-18zM289 116h18v18h-18zM289 134h18v18h-18zM289 152h18v18h-18zM289 170h18v18h-18zM289 188h18v18h-18zM289 206h18v18h-18zM289 224h18v18h-18zM307 224h18v18h-18z" fill="#4a2f1b" stroke="none"/>
+<path d="M235 80h18v18h-18zM235 98h18v18h-18zM235 116h18v18h-18zM235 134h18v18h-18zM235 170h18v18h-18zM235 188h18v18h-18zM235 206h18v18h-18zM307 80h18v18h-18zM307 98h18v18h-18zM307 116h18v18h-18zM307 134h18v18h-18zM307 170h18v18h-18zM307 188h18v18h-18zM307 206h18v18h-18z" fill="#4a2f1b" stroke="none"/>
+<path d="M235 62h18v18h-18zM235 152h18v18h-18zM307 62h18v18h-18zM307 152h18v18h-18z" fill="#f2c14e" stroke="none"/>
+<path d="M253 80h18v18h-18z" fill="#7a5734" stroke="none"/>
+<path d="M289 80h18v18h-18z" fill="#9a7442" stroke="none"/>
+<path d="M217 62v180M235 62v180M253 62v180M271 62v180M289 62v180M307 62v180M325 62v180M343 62v180M217 62h126M217 80h126M217 98h126M217 116h126M217 134h126M217 152h126M217 170h126M217 188h126M217 206h126M217 224h126M217 242h126" fill="none" stroke="#00000012" stroke-width="0.5"/>
+<circle cx="323" cy="82" r="14" fill="#ffffffe8" stroke="#9a9a92" stroke-width="0.8"/>
+<polygon points="323,73 318,85 328,85" fill="#33332f"/>
+<text x="323" y="95" font-family="sans-serif" font-size="9" text-anchor="middle" fill="#33332f" font-weight="normal">N</text>
+<rect x="24" y="268" width="14" height="10" fill="#4a2f1b" stroke="#6a6a62" stroke-width="0.5"/>
+<text x="44" y="277" font-family="sans-serif" font-size="9.5" text-anchor="start" fill="#33332f" font-weight="normal">dark oak planks</text>
+<rect x="280" y="268" width="14" height="10" fill="#4a2f1b" stroke="#6a6a62" stroke-width="0.5"/>
+<text x="300" y="277" font-family="sans-serif" font-size="9.5" text-anchor="start" fill="#33332f" font-weight="normal">dark oak fence</text>
+<rect x="24" y="286" width="14" height="10" fill="#f2c14e" stroke="#6a6a62" stroke-width="0.5"/>
+<text x="44" y="295" font-family="sans-serif" font-size="9.5" text-anchor="start" fill="#33332f" font-weight="normal">lantern</text>
+<rect x="280" y="286" width="14" height="10" fill="#7a5734" stroke="#6a6a62" stroke-width="0.5"/>
+<text x="300" y="295" font-family="sans-serif" font-size="9.5" text-anchor="start" fill="#33332f" font-weight="normal">barrel</text>
+<rect x="24" y="304" width="14" height="10" fill="#9a7442" stroke="#6a6a62" stroke-width="0.5"/>
+<text x="44" y="313" font-family="sans-serif" font-size="9.5" text-anchor="start" fill="#33332f" font-weight="normal">chest</text>
+<rect x="280" y="304" width="14" height="10" fill="#e9e9e3" stroke="#6a6a62" stroke-width="0.5"/>
+<text x="300" y="313" font-family="sans-serif" font-size="9.5" text-anchor="start" fill="#33332f" font-weight="normal">open / no surface</text>
+</svg>

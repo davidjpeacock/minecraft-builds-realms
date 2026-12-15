@@ -32,7 +32,7 @@ from tools.registry import (
 )
 
 AIR_BLOCKS = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air"}
-NAME_RE = re.compile(r"^[a-z0-9_.-]+$")
+NAME_RE = re.compile(r"^[a-z0-9_.-]+(?:/[a-z0-9_.-]+)*$")
 
 DIRECTIONS = {
     "north": (0, 0, -1),
@@ -114,9 +114,12 @@ class Build:
     """
 
     def __init__(self, name: str, size: tuple[int, int, int] | None = None):
-        if not NAME_RE.match(name):
+        if not NAME_RE.fullmatch(name) or any(
+            part in {".", ".."} for part in name.split("/")
+        ):
             raise ValueError(
-                f"Build name {name!r} must use lowercase letters, numbers, '_' or '-'"
+                f"Build name {name!r} must be a lowercase path of letters, "
+                "numbers, '_', '-' or '.', separated by '/'"
             )
         if size is not None:
             if len(size) != 3 or any(int(d) <= 0 for d in size):
@@ -124,6 +127,8 @@ class Build:
             size = tuple(int(d) for d in size)
         self.name = name
         self.size = size
+        self.description = ""
+        self.roles: tuple[str, ...] = ()
         self._blocks: dict[tuple[int, int, int], tuple[str, dict[str, str], dict | None]] = {}
         self.entities: list[EntitySpec] = []
 
