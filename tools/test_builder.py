@@ -192,6 +192,20 @@ class StairTests(unittest.TestCase):
                 support=STONE,
             )
 
+    def test_stair_flight_rejects_low_ceiling_three_blocks_above(self) -> None:
+        b = Builder("low_ceiling_stairs", size=(6, 7, 4))
+        b.fill((0, 0, 0), (5, 0, 3), STONE)
+        b.set((2, 5, 1), STONE)
+        with self.assertRaises(BuilderError):
+            b.stair_flight(
+                (1, 1, 1),
+                direction="east",
+                steps=3,
+                width=1,
+                block=OAK_STAIRS,
+                support=STONE,
+            )
+
     def test_stair_flight_rejects_non_perpendicular_railing(self) -> None:
         b = Builder("bad_rail", size=(6, 6, 4))
         b.fill((0, 0, 0), (5, 0, 3), STONE)

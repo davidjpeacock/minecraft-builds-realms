@@ -5,6 +5,7 @@ from __future__ import annotations
 import unittest
 
 from tools.audit import audit_build, max_contiguous_run
+from tools.builder import Builder
 from tools.entities import painting_center
 from tools.items import item
 from tools.nbt import Byte, Int, NBTList
@@ -124,6 +125,33 @@ class AuditTests(unittest.TestCase):
         report = audit_build(build)
         self.assertFalse(report.passed)
         self.assertTrue(any(issue.check == "falling" for issue in report.errors))
+
+    def test_stair_with_ceiling_three_blocks_above_fails(self) -> None:
+        b = Builder("low_stair_ceiling", size=(6, 8, 5))
+        b.fill((0, 0, 0), (5, 0, 4), STONE)
+        b.fill((0, 1, 0), (5, 4, 0), STONE)
+        b.fill((0, 1, 4), (5, 4, 4), STONE)
+        b.fill((0, 1, 1), (0, 4, 3), STONE)
+        b.fill((5, 1, 1), (5, 4, 3), STONE)
+        b.clear((1, 1, 1), (4, 6, 3))
+        b.floor("ground", 1)
+        b.entrance((3, 1, 2))
+        b.room("room", ((1, 1, 1), (4, 4, 3)), floor="ground", target=(3, 1, 2))
+        for x, y, z in ((1, 1, 1), (2, 2, 1), (3, 3, 1)):
+            b.set(
+                (x, y, z),
+                "minecraft:oak_stairs[facing=east,half=bottom,"
+                "shape=straight,waterlogged=false]",
+            )
+        b.set((2, 5, 1), STONE)
+        report = audit_build(b)
+        self.assertTrue(
+            any(
+                issue.check == "stairs" and "three-block headroom" in issue.message
+                for issue in report.errors
+            ),
+            [issue.message for issue in report.errors],
+        )
 
     def test_preview_size_warning(self) -> None:
         build = Build("too_big", size=(49, 1, 1))
